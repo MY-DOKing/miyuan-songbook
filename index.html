@@ -1,0 +1,1151 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>米渊的点歌台 · 金色矢车菊花神</title>
+    <style>
+        :root {
+            --color-abc3ae: #abc3ae;
+            --color-ffd465: #ffd465;
+            --color-ff9d35: #ff9d35;
+            --color-ffc98d: #ffc98d;
+            --color-fff0c9: #fff0c9;
+            --color-dark-green: #0e4d32;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Microsoft YaHei', sans-serif;
+        }
+
+        body {
+            background-color: var(--color-fff0c9);
+            background-image: url("data:image/svg+xml,%3Csvg width='120' height='120' viewBox='0 0 120 120' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='%23ffd465' fill-opacity='0.25'%3E%3Cpath d='M20 20 Q25 10 30 20 Q40 15 35 25 Q45 30 35 35 Q40 45 30 40 Q25 50 20 40 Q10 45 15 35 Q5 30 15 25 Q10 15 20 20 Z'/%3E%3Cpath d='M80 80 Q85 70 90 80 Q100 75 95 85 Q105 90 95 95 Q100 105 90 100 Q85 110 80 100 Q70 105 75 95 Q65 90 75 85 Q70 75 80 80 Z' fill='%23ff9d35'/%3E%3C/g%3E%3C/svg%3E");
+            background-size: 150px 150px;
+            color: var(--color-dark-green);
+            overflow-x: hidden;
+        }
+
+        #loading-screen {
+            position: fixed;
+            top: 0; left: 0;
+            width: 100vw; height: 100vh;
+            background-color: var(--color-abc3ae);
+            background-image: radial-gradient(var(--color-dark-green) 2px, transparent 2px);
+            background-size: 30px 30px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            z-index: 9999;
+            transition: opacity 0.5s ease;
+        }
+
+        .loading-animation {
+            width: min(300px, 72vw);
+            height: auto;
+            display: block;
+            opacity: 0;
+            transition: opacity 0.25s ease;
+            pointer-events: none;
+            user-select: none;
+            -webkit-user-drag: none;
+            filter: drop-shadow(0 10px 16px rgba(14, 77, 50, 0.25));
+        }
+
+        .loading-animation.is-loaded {
+            opacity: 1;
+        }
+
+        .loading-caption {
+            margin-top: 4px;
+            font-size: 24px;
+            font-weight: bold;
+            color: var(--color-fff0c9);
+            letter-spacing: 2px;
+            text-shadow: 1px 1px 0 var(--color-dark-green);
+        }
+
+        #login-screen {
+            position: fixed;
+            top: 0; left: 0;
+            width: 100vw; height: 100vh;
+            background-color: var(--color-abc3ae);
+            background-image: radial-gradient(#ffffff 8%, transparent 8%), radial-gradient(#ffffff 8%, transparent 8%);
+            background-size: 60px 60px;
+            background-position: 0 0, 30px 30px;
+            display: none;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            z-index: 9998;
+        }
+
+        .login-box {
+            background-color: var(--color-fff0c9);
+            padding: 40px;
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            text-align: center;
+            max-width: 90%;
+            width: 400px;
+            border: 4px solid var(--color-ff9d35);
+            position: relative;
+        }
+
+        .flower-decor::before {
+            content: '';
+            position: absolute;
+            top: -40px; left: -40px;
+            width: 100px; height: 100px;
+            background-image: url('flower.png');
+            background-size: contain;
+            background-repeat: no-repeat;
+            z-index: 10;
+            pointer-events: none;
+        }
+
+        .login-prompt {
+            font-size: 22px;
+            margin-bottom: 20px;
+            font-weight: bold;
+            color: var(--color-dark-green);
+        }
+
+        .login-prompt span {
+            color: var(--color-ff9d35);
+            display: block;
+            font-size: 16px;
+            margin-top: 8px;
+        }
+
+        #nickname-input {
+            width: 100%;
+            padding: 14px 20px;
+            font-size: 18px;
+            border: 3px solid var(--color-abc3ae);
+            border-radius: 30px;
+            outline: none;
+            margin-bottom: 25px;
+            text-align: center;
+            background-color: #fff;
+            color: var(--color-dark-green);
+        }
+
+        #nickname-input:focus { border-color: var(--color-ffd465); }
+
+        .login-btn {
+            background-color: var(--color-ffd465);
+            color: var(--color-dark-green);
+            border: 3px solid var(--color-ff9d35);
+            padding: 14px 40px;
+            font-size: 20px;
+            border-radius: 30px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: transform 0.2s, background-color 0.2s, box-shadow 0.2s;
+            box-shadow: 0 4px 0 var(--color-ff9d35);
+            width: 100%;
+        }
+
+        .login-btn:hover {
+            background-color: #fff0c9;
+            transform: translateY(-2px);
+            box-shadow: 0 6px 0 var(--color-ff9d35);
+        }
+
+        .login-btn:active {
+            transform: translateY(2px);
+            box-shadow: 0 2px 0 var(--color-ff9d35);
+        }
+
+        .last-user-hint {
+            display: none;
+            margin-bottom: 18px;
+            font-size: 14px;
+            color: var(--color-dark-green);
+            background-color: rgba(255, 212, 101, 0.45);
+            border: 2px dashed var(--color-ff9d35);
+            border-radius: 14px;
+            padding: 10px 14px;
+            line-height: 1.6;
+        }
+
+        .last-user-hint strong { color: var(--color-ff9d35); }
+
+        .last-user-actions {
+            display: flex;
+            gap: 8px;
+            justify-content: center;
+            margin-top: 8px;
+        }
+
+        .last-user-btn {
+            background-color: var(--color-abc3ae);
+            color: var(--color-dark-green);
+            border: 2px solid var(--color-dark-green);
+            border-radius: 20px;
+            padding: 6px 14px;
+            font-size: 13px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        .last-user-btn:hover { background-color: var(--color-ffd465); }
+
+        #main-content {
+            display: none;
+            padding: 20px;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding-bottom: 80px;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 30px;
+            padding: 30px 20px;
+            background-color: var(--color-abc3ae);
+            border-radius: 20px;
+            border: 4px solid var(--color-fff0c9);
+            box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+            position: relative;
+        }
+
+        header h1 {
+            color: var(--color-dark-green);
+            font-size: 32px;
+            margin-bottom: 10px;
+        }
+
+        header p {
+            color: var(--color-dark-green);
+            font-size: 16px;
+        }
+
+        .user-greeting {
+            font-size: 14px;
+            color: var(--color-dark-green);
+            background-color: var(--color-ffd465);
+            display: inline-block;
+            padding: 5px 15px;
+            border-radius: 20px;
+            margin-top: 15px;
+            font-weight: bold;
+        }
+
+        .switch-user-btn {
+            position: absolute;
+            top: 14px; right: 14px;
+            background-color: var(--color-fff0c9);
+            color: var(--color-dark-green);
+            border: 2px solid var(--color-dark-green);
+            border-radius: 20px;
+            padding: 6px 12px;
+            font-size: 13px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.2s;
+            z-index: 20;
+        }
+
+        .switch-user-btn:hover {
+            background-color: var(--color-ffd465);
+            transform: translateY(-1px);
+        }
+
+        .toolbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .search-wrapper {
+            position: relative;
+            flex: 1;
+            min-width: 250px;
+        }
+
+        .search-box {
+            width: 100%;
+            padding: 12px 45px 12px 20px;
+            border: 2px solid var(--color-abc3ae);
+            border-radius: 30px;
+            font-size: 16px;
+            outline: none;
+        }
+
+        .search-box:focus { border-color: var(--color-ff9d35); }
+
+        .clear-search-btn {
+            position: absolute;
+            right: 15px; top: 50%;
+            transform: translateY(-50%);
+            background: none;
+            border: none;
+            font-size: 20px;
+            color: var(--color-ff9d35);
+            cursor: pointer;
+            display: none;
+            padding: 0 5px;
+            line-height: 1;
+        }
+
+        .clear-search-btn:hover { color: var(--color-dark-green); }
+
+        .toolbar-right {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .sort-toggle-btn {
+            background-color: var(--color-abc3ae);
+            color: var(--color-dark-green);
+            border: 2px solid var(--color-dark-green);
+            border-radius: 20px;
+            padding: 8px 16px;
+            font-size: 14px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.2s;
+            white-space: nowrap;
+        }
+
+        .sort-toggle-btn:hover {
+            background-color: var(--color-ffd465);
+            transform: translateY(-1px);
+        }
+
+        .song-count-text {
+            font-weight: bold;
+            color: var(--color-dark-green);
+            white-space: nowrap;
+        }
+
+        .song-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+            gap: 18px;
+        }
+
+        .empty-songs {
+            grid-column: 1 / -1;
+            text-align: center;
+            color: #888;
+            padding: 30px 0;
+        }
+
+        .song-card {
+            background-color: #fff;
+            padding: 15px;
+            border-radius: 15px;
+            border-left: 6px solid var(--color-ffd465);
+            box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            height: 100%;
+            transition: transform 0.2s, box-shadow 0.2s;
+            position: relative;
+        }
+
+        .song-card::before {
+            content: '';
+            position: absolute;
+            top: -15px; left: -15px;
+            width: 45px; height: 45px;
+            background-image: url('flower.png');
+            background-size: contain;
+            background-repeat: no-repeat;
+            opacity: 0.9;
+            pointer-events: none;
+            z-index: 5;
+        }
+
+        .song-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            border-left-color: var(--color-ff9d35);
+        }
+
+        .song-name {
+            font-size: 16px;
+            font-weight: bold;
+            margin-bottom: 8px;
+            word-break: break-all;
+            padding-left: 25px;
+            line-height: 1.4;
+        }
+
+        .song-status {
+            font-size: 12px;
+            color: #888;
+            margin-bottom: 15px;
+            padding-left: 25px;
+            line-height: 1.4;
+        }
+
+        .hot-count-badge {
+            display: inline-block;
+            margin-left: 4px;
+            padding: 1px 8px;
+            border-radius: 10px;
+            font-size: 11px;
+            font-weight: bold;
+            color: var(--color-dark-green);
+            background-color: var(--color-fff0c9);
+            border: 1px solid var(--color-ff9d35);
+        }
+
+        .recommend-badge {
+            display: inline-block;
+            margin-left: 6px;
+            padding: 1px 8px;
+            border-radius: 10px;
+            font-size: 11px;
+            font-weight: bold;
+            line-height: 1.6;
+            white-space: nowrap;
+            vertical-align: middle;
+            color: var(--color-dark-green);
+            background-color: var(--color-ffd465);
+            border: 1px solid var(--color-ff9d35);
+        }
+
+        .card-btn {
+            background-color: var(--color-abc3ae);
+            color: var(--color-dark-green);
+            border: none;
+            padding: 10px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: background 0.2s;
+            width: 100%;
+            font-size: 14px;
+            margin-top: auto;
+        }
+
+        .card-btn:hover { background-color: var(--color-ffd465); }
+
+        .submit-section {
+            margin-top: 40px;
+            background-color: var(--color-ffc98d);
+            padding: 30px;
+            border-radius: 20px;
+            text-align: center;
+            border: 4px dashed var(--color-ff9d35);
+            position: relative;
+        }
+
+        .submit-section::before {
+            content: '';
+            position: absolute;
+            top: -45px; left: -45px;
+            width: 120px; height: 120px;
+            background-image: url('flower.png');
+            background-size: contain;
+            background-repeat: no-repeat;
+            pointer-events: none;
+            z-index: 10;
+        }
+
+        .submit-section h2 {
+            margin-bottom: 15px;
+            font-size: 22px;
+            padding-left: 25px;
+        }
+
+        .submit-form {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .submit-form input {
+            padding: 12px 20px;
+            border-radius: 30px;
+            border: 2px solid var(--color-ff9d35);
+            font-size: 16px;
+            outline: none;
+            width: 300px;
+        }
+
+        .toast-msg {
+            position: fixed;
+            bottom: 30px;
+            left: 50%;
+            transform: translateX(-50%) translateY(20px);
+            background-color: var(--color-dark-green);
+            color: var(--color-fff0c9);
+            padding: 12px 25px;
+            border-radius: 30px;
+            font-size: 15px;
+            font-weight: bold;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+            opacity: 0;
+            transition: all 0.4s ease;
+            z-index: 10000;
+            pointer-events: none;
+        }
+
+        .toast-msg.show {
+            opacity: 1;
+            transform: translateX(-50%) translateY(0);
+        }
+
+        .submitted-list {
+            margin-top: 20px;
+            text-align: left;
+            max-height: 150px;
+            overflow-y: auto;
+            background: rgba(255,255,255,0.5);
+            padding: 10px;
+            border-radius: 10px;
+            font-size: 14px;
+        }
+
+        .submitted-list p {
+            padding: 5px;
+            border-bottom: 1px dashed #ccc;
+        }
+
+        .footer-copyright {
+            text-align: center;
+            padding: 25px 0 15px 0;
+            font-size: 14px;
+            color: var(--color-dark-green);
+            opacity: 0.7;
+            letter-spacing: 1px;
+        }
+
+        .custom-modal {
+            display: none;
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            background-color: rgba(0,0,0,0.4);
+            z-index: 10001;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .custom-modal.show { display: flex; }
+
+        .modal-content {
+            background-color: var(--color-fff0c9);
+            padding: 35px 40px;
+            border-radius: 20px;
+            text-align: center;
+            max-width: 90%;
+            width: 400px;
+            border: 4px solid var(--color-ff9d35);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+            position: relative;
+            animation: popIn 0.3s ease-out;
+        }
+
+        @keyframes popIn {
+            from { transform: scale(0.8); opacity: 0; }
+            to { transform: scale(1); opacity: 1; }
+        }
+
+        .modal-content::before {
+            content: '';
+            position: absolute;
+            top: -30px; left: -30px;
+            width: 80px; height: 80px;
+            background-image: url('flower.png');
+            background-size: contain;
+            background-repeat: no-repeat;
+            pointer-events: none;
+        }
+
+        .modal-icon {
+            font-size: 40px;
+            margin-bottom: 15px;
+        }
+
+        .modal-title {
+            font-size: 22px;
+            font-weight: bold;
+            color: var(--color-dark-green);
+            margin-bottom: 10px;
+        }
+
+        .modal-song-name {
+            font-size: 18px;
+            color: var(--color-ff9d35);
+            font-weight: bold;
+            margin-bottom: 20px;
+            word-break: break-all;
+        }
+
+        .modal-btn-group {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+        }
+
+        .modal-btn {
+            background-color: var(--color-abc3ae);
+            color: var(--color-dark-green);
+            border: none;
+            padding: 12px 25px;
+            font-size: 16px;
+            border-radius: 30px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: background 0.2s;
+            flex: 1;
+        }
+
+        .modal-btn:hover { background-color: var(--color-ffd465); }
+
+        .modal-btn-confirm {
+            background-color: var(--color-ff9d35);
+            color: #fff;
+        }
+
+        .modal-btn-confirm:hover {
+            background-color: var(--color-ffd465);
+            color: var(--color-dark-green);
+        }
+
+        .submit-btn-new {
+            background-color: var(--color-abc3ae);
+            color: var(--color-dark-green);
+            border: 3px solid var(--color-dark-green);
+            padding: 12px 35px;
+            font-size: 16px;
+            border-radius: 30px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: all 0.2s ease;
+            box-shadow: 0 4px 0 var(--color-dark-green);
+        }
+
+        .submit-btn-new:hover {
+            background-color: var(--color-ffd465);
+            transform: translateY(-2px);
+            box-shadow: 0 6px 0 var(--color-dark-green);
+        }
+
+        .submit-btn-new:active {
+            transform: translateY(2px);
+            box-shadow: 0 2px 0 var(--color-dark-green);
+        }
+
+        @media (max-width: 600px) {
+            .toolbar {
+                flex-direction: column;
+                align-items: stretch;
+            }
+            .search-wrapper { width: 100%; }
+            .toolbar-right { justify-content: space-between; }
+            .submit-form {
+                flex-direction: column;
+                align-items: center;
+            }
+            .submit-form input { width: 100%; }
+            .switch-user-btn {
+                top: 8px; right: 8px;
+                padding: 5px 10px;
+                font-size: 12px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div id="loading-screen" role="status" aria-label="正在加载，请稍候">
+        <img id="loading-animation" class="loading-animation" alt="" draggable="false">
+        <div class="loading-caption">Loading…</div>
+    </div>
+
+    <div id="login-screen">
+        <div class="login-box flower-decor">
+            <div class="login-prompt">
+                请告诉我你是谁？
+                <span>（方便米渊知道是谁点的歌哦~）</span>
+            </div>
+
+            <div class="last-user-hint" id="last-user-hint">
+                上次你是 <strong id="last-user-name"></strong>，直接进入？
+                <div class="last-user-actions">
+                    <button type="button" class="last-user-btn" id="last-user-quick-enter">直接进入</button>
+                    <button type="button" class="last-user-btn" id="last-user-clear">换个昵称</button>
+                </div>
+            </div>
+
+            <input type="text" id="nickname-input" placeholder="输入你的昵称/抖音名..." autocomplete="off" maxlength="50">
+            <button class="login-btn" id="login-btn">💛 进入点歌台</button>
+        </div>
+    </div>
+
+    <div id="main-content">
+        <header class="flower-decor">
+            <button type="button" class="switch-user-btn" id="switch-user-btn">🔄 切换用户</button>
+            <h1>🎤 米渊的点歌台 🎤</h1>
+            <p>点击卡片点歌，或者向下划提交你想听的歌！</p>
+            <div class="user-greeting" id="user-greeting">欢迎，神秘人</div>
+        </header>
+
+        <div class="toolbar">
+            <div class="search-wrapper">
+                <input type="text" class="search-box" id="search-input" placeholder="🔍 搜索歌曲名...">
+                <button class="clear-search-btn" id="clear-search-btn">✕</button>
+            </div>
+            <div class="toolbar-right">
+                <button type="button" class="sort-toggle-btn" id="sort-toggle-btn">🔥 按热度排序</button>
+                <span class="song-count-text" id="song-count">共 88 首</span>
+            </div>
+        </div>
+
+        <div class="song-grid" id="song-list"></div>
+
+        <div class="submit-section flower-decor">
+            <h2>📝 我想听，但米渊没唱过的歌</h2>
+            <p style="margin-bottom:15px; font-size:14px;">粉丝无门槛提交区</p>
+            <div class="submit-form">
+                <input type="text" id="new-song-input" placeholder="输入你想听的歌曲名称...">
+                <button class="submit-btn-new" id="submit-new-song">提交</button>
+            </div>
+            <div class="submitted-list" id="submitted-list">
+                <p style="color:#888; text-align:center;">暂时还没有人提交哦~</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="footer-copyright">©米渊Doking出品</div>
+
+    <div class="custom-modal" id="custom-modal">
+        <div class="modal-content" id="modal-content-box"></div>
+    </div>
+
+    <div class="toast-msg" id="toast-msg">✨ 提交成功！米渊看到后会考虑的！</div>
+
+    <script>
+        const songList = [
+            "童话镇", "Always Online", "Diamonds", "Love Story", "爱我不丢下我",
+            "Song of the Wind", "倒数", "巴拉莱卡", "至少还有你", "轻涟",
+            "Young And Beautiful", "晴天", "最好的安排", "我的歌声里", "小尖尖",
+            "句号", "虚拟", "匆匆那年", "天外来物", "怪咖",
+            "保留", "凄美地", "野人", "如果可以", "爱人错过",
+            "你在，不在", "我用什么把你留住", "笼", "那些你很冒险的梦", "千年之恋 (Live)",
+            "一个人的风景", "未至", "夏至未至", "信仰", "白羊",
+            "第一天 (男版)", "飞云之下", "直到那一天", "三生三世", "凉凉",
+            "繁花", "思慕", "修炼爱情", "稻香", "青花瓷",
+            "传奇", "如愿", "动物世界", "最初的记忆", "隐形的翅膀",
+            "Let It Go", "Monsters", "特别的人", "下潜", "阳光下的星星",
+            "天下", "红昭愿", "红色高跟鞋", "红绣花", "南山南",
+            "隔岸", "熄灭", "安和桥", "马", "我想念",
+            "Take Me Hand", "慢慢喜欢你", "太聪明", "唯一", "蒲公英的约定",
+            "其实", "愿与愁", "黑夜问白天", "贝加尔湖畔", "失眠",
+            "下雨了", "恋人", "交换余生", "像风一样", "遇见",
+            "天外来物", "最后一页", "夏天的风", "说散就散", "新地球",
+            "光年之外", "泡沫", "永不失联的爱", "Rolling in the Deep",
+            "日不落", "溯", "The Other Side of Paradise", "来自天堂的魔鬼",
+            "星光下的梦想", "时间煮雨", "时间都去哪了", "你我经历的一刻",
+            "夜空中最亮的星", "我怀念的", "主播随便唱！！！"
+        ];
+
+        const HOST_RECOMMEND_SONGS = ["我怀念的", "你我经历的一刻", "思慕", "时间煮雨", "我的歌声里"];
+
+        function shuffleSongs(list) {
+            const special = list.filter(song => song.includes("随便唱"));
+            const recommend = list.filter(song => HOST_RECOMMEND_SONGS.includes(song));
+            const normal = list.filter(song => !song.includes("随便唱") && !HOST_RECOMMEND_SONGS.includes(song));
+
+            for (let i = normal.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [normal[i], normal[j]] = [normal[j], normal[i]];
+            }
+
+            const orderedRecommend = HOST_RECOMMEND_SONGS
+                .map(name => recommend.find(s => s === name))
+                .filter(Boolean);
+
+            return orderedRecommend.concat(normal, special);
+        }
+
+        let shuffledSongList = shuffleSongs(songList);
+
+        const HOT_COUNT_KEY = 'miyuan_song_hot_counts';
+        function getHotCounts() {
+            try {
+                const saved = localStorage.getItem(HOT_COUNT_KEY);
+                return saved ? JSON.parse(saved) : {};
+            } catch (e) {
+                return {};
+            }
+        }
+        function incrementHotCount(songName) {
+            const counts = getHotCounts();
+            counts[songName] = (counts[songName] || 0) + 1;
+            localStorage.setItem(HOT_COUNT_KEY, JSON.stringify(counts));
+            return counts[songName];
+        }
+
+        let sortMode = 'random';
+
+        function getDisplayList(keyword = '') {
+            let baseList;
+            if (sortMode === 'hot') {
+                const counts = getHotCounts();
+                const orderMap = {};
+                shuffledSongList.forEach((s, i) => { orderMap[s] = i; });
+                baseList = [...shuffledSongList].sort((a, b) => {
+                    const specialA = a.includes("随便唱");
+                    const specialB = b.includes("随便唱");
+                    if (specialA && !specialB) return 1;
+                    if (!specialA && specialB) return -1;
+                    if (specialA && specialB) return 0;
+                    const diff = (counts[b] || 0) - (counts[a] || 0);
+                    if (diff !== 0) return diff;
+                    return orderMap[a] - orderMap[b];
+                });
+            } else {
+                baseList = shuffledSongList;
+            }
+
+            if (!keyword) return baseList;
+            const kw = keyword.toLowerCase();
+            return baseList.filter(song => song.toLowerCase().includes(kw));
+        }
+
+        const FORM_SUBMIT_API = 'https://formsubmit.co/ajax/348615486a92bb1755783cf2ddb4430c';
+
+        const loadingScreen = document.getElementById('loading-screen');
+        const loadingAnimation = document.getElementById('loading-animation');
+        const loginScreen = document.getElementById('login-screen');
+        const mainContent = document.getElementById('main-content');
+        const nicknameInput = document.getElementById('nickname-input');
+        const loginBtn = document.getElementById('login-btn');
+        const userGreeting = document.getElementById('user-greeting');
+        const switchUserBtn = document.getElementById('switch-user-btn');
+        const lastUserHint = document.getElementById('last-user-hint');
+        const lastUserNameEl = document.getElementById('last-user-name');
+        const lastUserQuickEnter = document.getElementById('last-user-quick-enter');
+        const lastUserClear = document.getElementById('last-user-clear');
+
+        let currentNickname = "神秘人";
+
+        // 每次打开页面随机挑选一个加载动画
+        const LOADING_ANIMATIONS = [
+            'miyuan_loading_tea.gif',
+            'miyuan_loading_mug.gif',
+            'miyuan_loading_sleep.gif'
+        ];
+        const LOADING_FADE_DELAY = 3500; // GIF 一轮 4 秒：3.5 秒开始淡出，0.5 秒后刚好播完一轮
+        let loadingFinished = false;
+
+        function finishLoading() {
+            if (loadingFinished) return;
+            loadingFinished = true;
+            loadingScreen.style.opacity = '0';
+            setTimeout(() => {
+                loadingScreen.style.display = 'none';
+                loginScreen.style.display = 'flex';
+                showLastUserHint();
+            }, 500);
+        }
+
+        loadingAnimation.addEventListener('load', () => {
+            loadingAnimation.classList.add('is-loaded');
+            // 让选中的动画完整播放一轮后再进入登录页
+            setTimeout(finishLoading, LOADING_FADE_DELAY);
+        }, { once: true });
+
+        loadingAnimation.addEventListener('error', () => {
+            // 动画加载失败时不让页面卡在加载界面
+            setTimeout(finishLoading, 800);
+        }, { once: true });
+
+        loadingAnimation.src = LOADING_ANIMATIONS[Math.floor(Math.random() * LOADING_ANIMATIONS.length)];
+
+        function showLastUserHint() {
+            const savedUser = localStorage.getItem('miyuan_current_user');
+            if (savedUser) {
+                nicknameInput.value = savedUser;
+                lastUserNameEl.textContent = savedUser;
+                lastUserHint.style.display = 'block';
+            } else {
+                lastUserHint.style.display = 'none';
+            }
+        }
+
+        function enterMain(name) {
+            currentNickname = name;
+            loginScreen.style.display = 'none';
+            mainContent.style.display = 'block';
+            userGreeting.textContent = `✨ 欢迎，${currentNickname}`;
+
+            shuffledSongList = shuffleSongs(songList);
+            sortMode = 'random';
+            updateSortButton();
+            renderSongs(getDisplayList(searchInput.value.toLowerCase().trim()));
+            loadSubmittedSongs();
+            localStorage.setItem('miyuan_current_user', currentNickname);
+        }
+
+        loginBtn.addEventListener('click', () => {
+            const name = nicknameInput.value.trim();
+            if (!name) {
+                alert("请输入昵称，让米渊知道是谁哦~");
+                return;
+            }
+            if (name.length > 50) {
+                alert("昵称最多50个字哦，请缩短一下~");
+                return;
+            }
+            enterMain(name);
+        });
+
+        lastUserQuickEnter.addEventListener('click', () => {
+            const savedUser = localStorage.getItem('miyuan_current_user');
+            if (savedUser) enterMain(savedUser);
+        });
+
+        lastUserClear.addEventListener('click', () => {
+            nicknameInput.value = '';
+            lastUserHint.style.display = 'none';
+            nicknameInput.focus();
+        });
+
+        switchUserBtn.addEventListener('click', () => {
+            mainContent.style.display = 'none';
+            loginScreen.style.display = 'flex';
+            showLastUserHint();
+            nicknameInput.focus();
+        });
+
+        const songGrid = document.getElementById('song-list');
+        const searchInput = document.getElementById('search-input');
+        const clearSearchBtn = document.getElementById('clear-search-btn');
+        const songCountSpan = document.getElementById('song-count');
+        const sortToggleBtn = document.getElementById('sort-toggle-btn');
+        const customModal = document.getElementById('custom-modal');
+        const modalContentBox = document.getElementById('modal-content-box');
+        const toastMsg = document.getElementById('toast-msg');
+
+        function showToast(msg) {
+            toastMsg.textContent = msg;
+            toastMsg.classList.add('show');
+            setTimeout(() => { toastMsg.classList.remove('show'); }, 3000);
+        }
+
+        function updateSortButton() {
+            sortToggleBtn.textContent = sortMode === 'hot' ? '🎲 恢复随机排序' : '🔥 按热度排序';
+        }
+
+        sortToggleBtn.addEventListener('click', () => {
+            sortMode = sortMode === 'random' ? 'hot' : 'random';
+            updateSortButton();
+            renderSongs(getDisplayList(searchInput.value.toLowerCase().trim()));
+        });
+
+        function showConfirmModal(songName) {
+            modalContentBox.innerHTML = `
+                <div class="modal-icon">🎵</div>
+                <div class="modal-title">确认点歌</div>
+                <div class="modal-song-name">《${escapeHtml(songName)}》</div>
+                <div style="font-size: 14px; color: #888; margin-bottom: 10px;">
+                    点歌人：<span style="color: var(--color-ff9d35); font-weight: bold;">${escapeHtml(currentNickname)}</span>
+                </div>
+                <div class="modal-btn-group">
+                    <button type="button" class="modal-btn" id="modal-cancel-btn">取消</button>
+                    <button type="button" class="modal-btn modal-btn-confirm" id="modal-confirm-btn">确认发送</button>
+                </div>
+            `;
+            customModal.classList.add('show');
+
+            document.getElementById('modal-cancel-btn').addEventListener('click', () => {
+                customModal.classList.remove('show');
+            });
+
+            document.getElementById('modal-confirm-btn').addEventListener('click', () => {
+                incrementHotCount(songName);
+                showSuccessModal(songName);
+                fetch(FORM_SUBMIT_API, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+                    body: JSON.stringify({
+                        _subject: `米渊点歌台 - ${currentNickname} 点歌`,
+                        nickname: currentNickname,
+                        song: songName,
+                        _captcha: "false"
+                    })
+                }).catch(err => console.log('邮件发送失败:', err));
+            });
+        }
+
+        function showSuccessModal(songName) {
+            modalContentBox.innerHTML = `
+                <div class="modal-icon">🎉</div>
+                <div class="modal-title">点歌成功！</div>
+                <div class="modal-song-name">《${escapeHtml(songName)}》</div>
+                <div style="font-size: 15px; margin-bottom: 25px; line-height: 1.6;">
+                    米渊已经收到你的点歌啦！<br>
+                    请耐心等待，比心
+                </div>
+                <div class="modal-btn-group">
+                    <button type="button" class="modal-btn modal-btn-confirm" id="modal-close-btn">好的</button>
+                </div>
+            `;
+            customModal.classList.add('show');
+
+            document.getElementById('modal-close-btn').addEventListener('click', () => {
+                customModal.classList.remove('show');
+            });
+        }
+
+        function escapeHtml(value) {
+            return String(value).replace(/[&<>"']/g, char => ({
+                '&': '&amp;',
+                '<': '&lt;',
+                '>': '&gt;',
+                '"': '&quot;',
+                "'": '&#39;'
+            })[char]);
+        }
+
+        function renderSongs(list) {
+            const counts = getHotCounts();
+            songCountSpan.textContent = `共 ${list.length} 首`;
+
+            if (list.length === 0) {
+                songGrid.innerHTML = '<p class="empty-songs">没有找到相关歌曲，换个关键词试试吧～</p>';
+                return;
+            }
+
+            songGrid.innerHTML = list.map(song => {
+                const hotCount = counts[song] || 0;
+                const recommendBadge = HOST_RECOMMEND_SONGS.includes(song)
+                    ? '<span class="recommend-badge">主播推荐</span>'
+                    : '';
+                const hotText = hotCount > 0
+                    ? `已被点 <span class="hot-count-badge">🔥 ${hotCount}</span> 次`
+                    : '还没人点过，快来抢先～';
+                return `
+                    <div class="song-card">
+                        <div class="song-name">${escapeHtml(song)}${recommendBadge}</div>
+                        <div class="song-status">${hotText}</div>
+                        <button type="button" class="card-btn" data-song="${escapeHtml(song)}">🎵 点歌</button>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function applySearch() {
+            const keyword = searchInput.value.trim();
+            clearSearchBtn.style.display = keyword ? 'block' : 'none';
+            renderSongs(getDisplayList(keyword.toLowerCase()));
+        }
+
+        searchInput.addEventListener('input', applySearch);
+
+        clearSearchBtn.addEventListener('click', () => {
+            searchInput.value = '';
+            applySearch();
+            searchInput.focus();
+        });
+
+        songGrid.addEventListener('click', event => {
+            const button = event.target.closest('.card-btn');
+            if (!button) return;
+            showConfirmModal(button.dataset.song);
+        });
+
+        const SUBMITTED_SONGS_KEY = 'miyuan_submitted_songs';
+
+        function getSubmittedSongs() {
+            try {
+                const saved = localStorage.getItem(SUBMITTED_SONGS_KEY);
+                const list = saved ? JSON.parse(saved) : [];
+                return Array.isArray(list) ? list : [];
+            } catch (error) {
+                return [];
+            }
+        }
+
+        function saveSubmittedSong(songName) {
+            const songs = getSubmittedSongs();
+            songs.push({
+                song: songName,
+                nickname: currentNickname,
+                time: Date.now()
+            });
+            localStorage.setItem(SUBMITTED_SONGS_KEY, JSON.stringify(songs));
+        }
+
+        function loadSubmittedSongs() {
+            const submittedList = document.getElementById('submitted-list');
+            const songs = getSubmittedSongs();
+
+            if (songs.length === 0) {
+                submittedList.innerHTML = '<p style="color:#888; text-align:center;">暂时还没有人提交哦~</p>';
+                return;
+            }
+
+            submittedList.innerHTML = songs.map(item => {
+                const song = typeof item === 'string' ? item : (item.song || item.name || '');
+                const nickname = typeof item === 'string' ? '' : (item.nickname || item.user || '');
+                const by = nickname
+                    ? ` <span style="color:#888; font-size:12px;">—— ${escapeHtml(nickname)}</span>`
+                    : '';
+                return `<p>🎵 ${escapeHtml(song)}${by}</p>`;
+            }).join('');
+        }
+
+        const newSongInput = document.getElementById('new-song-input');
+        const submitNewSongBtn = document.getElementById('submit-new-song');
+
+        function submitNewSong() {
+            const songName = newSongInput.value.trim();
+            if (!songName) {
+                showToast('请先输入想听的歌曲名称哦~');
+                return;
+            }
+            if (songName.length > 100) {
+                showToast('歌名太长啦，请缩短到 100 字以内~');
+                return;
+            }
+
+            saveSubmittedSong(songName);
+            loadSubmittedSongs();
+            newSongInput.value = '';
+            showToast('✨ 提交成功！米渊看到后会考虑的！');
+
+            fetch(FORM_SUBMIT_API, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+                body: JSON.stringify({
+                    _subject: `米渊点歌台 - ${currentNickname} 想听新歌`,
+                    nickname: currentNickname,
+                    song: songName,
+                    _captcha: 'false'
+                })
+            }).catch(err => console.log('邮件发送失败:', err));
+        }
+
+        submitNewSongBtn.addEventListener('click', submitNewSong);
+        newSongInput.addEventListener('keydown', event => {
+            if (event.key === 'Enter') submitNewSong();
+        });
+        nicknameInput.addEventListener('keydown', event => {
+            if (event.key === 'Enter') loginBtn.click();
+        });
+    </script>
+</body>
+</html>

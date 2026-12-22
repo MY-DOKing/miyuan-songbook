@@ -67,15 +67,21 @@
         #login-screen {
             position: fixed;
             top: 0; left: 0;
-            width: 100vw; height: 100vh;
+            width: 100vw;
+            height: 100vh;
+            height: 100dvh;
+            padding: 24px 12px;
             background-color: #abc3ae;
             background-image: radial-gradient(#ffffff 8%, transparent 8%), radial-gradient(#ffffff 8%, transparent 8%);
             background-size: 60px 60px;
             background-position: 0 0, 30px 30px;
             display: none;
             flex-direction: column;
-            justify-content: center;
+            justify-content: flex-start;
             align-items: center;
+            overflow-x: hidden;
+            overflow-y: auto;
+            -webkit-overflow-scrolling: touch;
             z-index: 9998;
         }
 
@@ -89,6 +95,8 @@
             width: 400px;
             border: 4px solid #ff9d35;
             position: relative;
+            flex-shrink: 0;
+            margin: auto 0;
         }
 
         .flower-decor::before {
@@ -132,6 +140,23 @@
 
         #nickname-input:focus { border-color: #ffd465; }
 
+        #nickname-input.over-limit { border-color: #e0633a; }
+
+        .nickname-limit-hint {
+            display: none;
+            margin: -14px 0 18px;
+            padding: 8px 12px;
+            border: 1px dashed #ff9d35;
+            border-radius: 12px;
+            background-color: rgba(255, 157, 53, 0.14);
+            color: #a84b16;
+            font-size: 14px;
+            line-height: 1.5;
+            text-align: left;
+        }
+
+        .nickname-limit-hint.show { display: block; }
+
         .login-btn {
             background-color: #ffd465;
             color: #0e4d32;
@@ -169,7 +194,11 @@
             line-height: 1.6;
         }
 
-        .last-user-hint strong { color: #ff9d35; }
+        .last-user-hint strong {
+            color: #ff9d35;
+            overflow-wrap: anywhere;
+            word-break: break-word;
+        }
 
         .last-user-actions {
             display: flex;
@@ -231,6 +260,9 @@
             border-radius: 20px;
             margin-top: 15px;
             font-weight: bold;
+            max-width: 100%;
+            overflow-wrap: anywhere;
+            word-break: break-word;
         }
 
         .switch-user-btn {
@@ -859,7 +891,8 @@
                 </div>
             </div>
 
-            <input type="text" id="nickname-input" placeholder="输入你的昵称/抖音名..." autocomplete="off" maxlength="50">
+            <input type="text" id="nickname-input" placeholder="输入你的昵称/抖音名..." autocomplete="off">
+            <div class="nickname-limit-hint" id="nickname-limit-hint" aria-live="polite"></div>
             <button class="login-btn" id="login-btn">💛 进入点歌台</button>
         </div>
     </div>
@@ -1329,6 +1362,8 @@
         var mainContent = document.getElementById('main-content');
         var nicknameInput = document.getElementById('nickname-input');
         var loginBtn = document.getElementById('login-btn');
+        var nicknameLimitHint = document.getElementById('nickname-limit-hint');
+        var NICKNAME_MAX_LENGTH = 50;
         var userGreeting = document.getElementById('user-greeting');
         var switchUserBtn = document.getElementById('switch-user-btn');
         var lastUserHint = document.getElementById('last-user-hint');
@@ -1336,14 +1371,32 @@
         var lastUserQuickEnter = document.getElementById('last-user-quick-enter');
         var lastUserClear = document.getElementById('last-user-clear');
         var currentNickname = "神秘人";
+        function countNicknameChars(value) {
+          return Array.from(value).length;
+        }
+        function updateNicknameLimitHint() {
+          var trimmed = nicknameInput.value.trim();
+          var length = countNicknameChars(trimmed);
+          if (length > NICKNAME_MAX_LENGTH) {
+            nicknameInput.classList.add('over-limit');
+            nicknameLimitHint.textContent = "\u6635\u79F0\u6700\u591A" + NICKNAME_MAX_LENGTH + "\u4E2A\u5B57\uFF0C\u73B0\u5728\u6709" + length + "\u4E2A\u5B57\uFF0C\u8BF7\u5220\u6389 " + (length - NICKNAME_MAX_LENGTH) + " \u4E2A\u5B57\u54E6~";
+            nicknameLimitHint.classList.add('show');
+          } else {
+            nicknameInput.classList.remove('over-limit');
+            nicknameLimitHint.textContent = '';
+            nicknameLimitHint.classList.remove('show');
+          }
+        }
         function showLastUserHint() {
           var savedUser = localStorage.getItem('miyuan_current_user');
           if (savedUser) {
             nicknameInput.value = savedUser;
             lastUserNameEl.textContent = savedUser;
             lastUserHint.style.display = 'block';
+            updateNicknameLimitHint();
           } else {
             lastUserHint.style.display = 'none';
+            updateNicknameLimitHint();
           }
         }
         function enterMain(name) {
@@ -1365,8 +1418,10 @@
             alert("请输入昵称，让米渊知道是谁哦~");
             return;
           }
-          if (name.length > 50) {
-            alert("昵称最多50个字哦，请缩短一下~");
+          var nameLength = countNicknameChars(name);
+          if (nameLength > NICKNAME_MAX_LENGTH) {
+            updateNicknameLimitHint();
+            alert("昵称最多" + NICKNAME_MAX_LENGTH + "个字哦，现在有" + nameLength + "个字，请缩短一下~");
             return;
           }
           enterMain(name);
@@ -1378,6 +1433,7 @@
         lastUserClear.addEventListener('click', function () {
           nicknameInput.value = '';
           lastUserHint.style.display = 'none';
+          updateNicknameLimitHint();
           nicknameInput.focus();
         });
         switchUserBtn.addEventListener('click', function () {
@@ -1536,6 +1592,7 @@
         newSongInput.addEventListener('keydown', function (event) {
           if (event.key === 'Enter') submitNewSong();
         });
+        nicknameInput.addEventListener('input', updateNicknameLimitHint);
         nicknameInput.addEventListener('keydown', function (event) {
           if (event.key === 'Enter') loginBtn.click();
         });

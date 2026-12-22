@@ -1457,6 +1457,46 @@
             toastMsg.classList.remove('show');
           }, 3000);
         }
+        var SONG_COOLDOWN_MS = 60000;
+        var SONG_COOLDOWN_KEY = 'miyuan_song_last_request_times';
+        function getSongCooldownRemainingSeconds(nickname) {
+          try {
+            var saved = localStorage.getItem(SONG_COOLDOWN_KEY);
+            var times = saved ? JSON.parse(saved) : {};
+            if (!times || typeof times !== 'object' || Array.isArray(times)) return 0;
+            var last = Number(times['u:' + nickname] || 0);
+            if (!isFinite(last)) return 0;
+            var remainingMs = last + SONG_COOLDOWN_MS - Date.now();
+            return remainingMs > 0 ? Math.ceil(remainingMs / 1000) : 0;
+          } catch (error) {
+            return 0;
+          }
+        }
+        function setSongCooldown(nickname) {
+          try {
+            var saved = localStorage.getItem(SONG_COOLDOWN_KEY);
+            var times = saved ? JSON.parse(saved) : {};
+            if (!times || typeof times !== 'object' || Array.isArray(times)) times = {};
+            var now = Date.now();
+            times['u:' + nickname] = now;
+            for (var key in times) {
+              if (Object.prototype.hasOwnProperty.call(times, key) && now - Number(times[key] || 0) > 86400000) {
+                delete times[key];
+              }
+            }
+            localStorage.setItem(SONG_COOLDOWN_KEY, JSON.stringify(times));
+          } catch (error) {
+            /* localStorage 不可用时不影响正常点歌 */
+          }
+        }
+        function ensureSongCanRequest() {
+          var remaining = getSongCooldownRemainingSeconds(currentNickname);
+          if (remaining > 0) {
+            showToast("⏳ 1分钟内只能点一首，还要等 " + remaining + " 秒哦~");
+            return false;
+          }
+          return true;
+        }
         function updateSortButton() {
           sortToggleBtn.textContent = sortMode === 'hot' ? '🎲 恢复随机排序' : '🔥 按热度排序';
         }
@@ -1473,6 +1513,11 @@
             customModal.classList.remove('show');
           });
           document.getElementById('modal-confirm-btn').addEventListener('click', function () {
+            if (!ensureSongCanRequest()) {
+              customModal.classList.remove('show');
+              return;
+            }
+            setSongCooldown(currentNickname);
             incrementHotCount(songName);
             renderVisibleSongs();
             showSuccessModal(songName);
@@ -1485,7 +1530,7 @@
           });
         }
         function showSuccessModal(songName) {
-          modalContentBox.innerHTML = "\n                <div class=\"modal-icon\">\uD83C\uDF89</div>\n                <div class=\"modal-title\">\u70B9\u6B4C\u6210\u529F\uFF01</div>\n                <div class=\"modal-song-name\">\u300A".concat(escapeHtml(songName), "\u300B</div>\n                <div style=\"font-size: 15px; margin-bottom: 25px; line-height: 1.6;\">\n                    \u7C73\u6E0A\u5DF2\u7ECF\u6536\u5230\u4F60\u7684\u70B9\u6B4C\u5566\uFF01<br>\n                    \u8BF7\u8010\u5FC3\u7B49\u5F85\uFF0C\u6BD4\u5FC3\n                </div>\n                <div class=\"modal-btn-group\">\n                    <button type=\"button\" class=\"modal-btn modal-btn-confirm\" id=\"modal-close-btn\">\u597D\u7684</button>\n                </div>\n            ");
+          modalContentBox.innerHTML = "\n                <div class=\"modal-icon\">\uD83C\uDF89</div>\n                <div class=\"modal-title\">\u70B9\u6B4C\u6210\u529F\uFF01</div>\n                <div class=\"modal-song-name\">\u300A".concat(escapeHtml(songName), "\u300B</div>\n                <div style=\"font-size: 15px; margin-bottom: 25px; line-height: 1.6;\">\n                    \u7C73\u6E0A\u5DF2\u7ECF\u6536\u5230\u4F60\u7684\u70B9\u6B4C\u5566\uFF01<br>\n                    \u8BF7\u8010\u5FC3\u7B49\u5F85\uFF0C\u6BD4\u5FC3<br>1\u5206\u949F\u540E\u624D\u80FD\u518D\u70B9\u4E0B\u4E00\u9996\u54E6~\n                </div>\n                <div class=\"modal-btn-group\">\n                    <button type=\"button\" class=\"modal-btn modal-btn-confirm\" id=\"modal-close-btn\">\u597D\u7684</button>\n                </div>\n            ");
           customModal.classList.add('show');
           document.getElementById('modal-close-btn').addEventListener('click', function () {
             customModal.classList.remove('show');
@@ -1530,6 +1575,7 @@
         songGrid.addEventListener('click', function (event) {
           var button = event.target.closest('.card-btn');
           if (!button) return;
+          if (!ensureSongCanRequest()) return;
           showConfirmModal(button.dataset.song);
         });
         var SUBMITTED_SONGS_KEY = 'miyuan_submitted_songs';
@@ -1577,10 +1623,12 @@
             showToast('歌名太长啦，请缩短到 100 字以内~');
             return;
           }
+          if (!ensureSongCanRequest()) return;
+          setSongCooldown(currentNickname);
           saveSubmittedSong(songName);
           loadSubmittedSongs();
           newSongInput.value = '';
-          showToast('✨ 提交成功！米渊看到后会考虑的！');
+          showToast('✨ 提交成功！1分钟后才能再点下一首哦~');
           postFormData({
             _subject: "\u7C73\u6E0A\u70B9\u6B4C\u53F0 - ".concat(currentNickname, " \u60F3\u542C\u65B0\u6B4C"),
             nickname: currentNickname,
